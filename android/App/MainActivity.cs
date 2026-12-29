@@ -156,6 +156,6 @@ internal sealed class Insets(Action<WindowInsets> a) : Java.Lang.Object, View.IO
 internal static class Prefs
 {
     private static ISharedPreferences P => Application.Context.GetSharedPreferences("pad", FileCreationMode.Private)!;
-    internal static void Load(Activity a) { var p = P; Hud.Mode = p.GetInt("mode", 0); Hud.Size = p.GetFloat("size", 1); Hud.Alpha = p.GetFloat("alpha", .55f); Pads.Speed = p.GetFloat("speed", 1); GlHost.Level = p.GetInt("map", 0); GlHost.Ease = p.GetFloat("ease", 1); Screen.WantHeight = p.GetFloat("height", a.Resources!.Configuration!.SmallestScreenWidthDp >= 600 ? 600 : 480); }
-    internal static void Save() => P.Edit()!.PutInt("mode", Hud.Mode)!.PutFloat("size", (float)Hud.Size)!.PutFloat("alpha", (float)Hud.Alpha)!.PutFloat("speed", (float)Pads.Speed)!.PutInt("map", GlHost.Level)!.PutFloat("ease", (float)GlHost.Ease)!.PutFloat("height", (float)Screen.WantHeight)!.Apply();
+    internal static void Load(Activity a) { var p = P; Hud.Mode = p.GetInt("mode", 0); Hud.Size = p.GetFloat("size", 1); Hud.Alpha = p.GetFloat("alpha", .55f); Pads.Speed = p.GetFloat("speed", 1); GlHost.Level = p.GetInt("map", 0); GlHost.Ease = p.GetFloat("ease", 1); Screen.WantHeight = p.GetFloat("tall", 480); }
+    internal static void Save() => P.Edit()!.PutInt("mode", Hud.Mode)!.PutFloat("size", (float)Hud.Size)!.PutFloat("alpha", (float)Hud.Alpha)!.PutFloat("speed", (float)Pads.Speed)!.PutInt("map", GlHost.Level)!.PutFloat("ease", (float)GlHost.Ease)!.PutFloat("tall", (float)Screen.WantHeight)!.Apply();
 }

@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>CdsDroid.App</RootNamespace><AssemblyName>CdsDroid</AssemblyName>
     <ApplicationId>io.github.cdsremake.android</ApplicationId><ApplicationTitle>대항해시대3 리메이크</ApplicationTitle>
-    <ApplicationVersion>12085</ApplicationVersion><ApplicationDisplayVersion>1.2.85</ApplicationDisplayVersion>
+    <ApplicationVersion>12086</ApplicationVersion><ApplicationDisplayVersion>1.2.85-2</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
     <RuntimeIdentifiers>$(CdsAbi)</RuntimeIdentifiers><RuntimeIdentifiers Condition="'$(CdsAbi)' == ''">android-arm64</RuntimeIdentifiers>
     <RunAOTCompilation>true</RunAOTCompilation><AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>

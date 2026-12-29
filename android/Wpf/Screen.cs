@@ -35,7 +35,7 @@ namespace CdsDroid
         private static double _want = 480;
         /// <summary>세로로 몇 칸을 담을지. 작을수록 글자가 크다.</summary>
         public static double WantHeight { get => _want; set { _want = Math.Clamp(value, 360, 1400); Resize(PixelWidth, PixelHeight); } }
-        public static void Resize(int w, int h) { if (w <= 0 || h <= 0) return; PixelWidth = w; PixelHeight = h; PixelScale = Math.Min(w, h) / _want; if (w < h) PixelScale = w / _want; Width = w / PixelScale; Height = h / PixelScale; foreach (var s in Windows) { s.Root.InvalidateMeasure(); s.Window!.Refit(); } LayoutDirty = Dirty = true; }
+        public static void Resize(int w, int h) { if (w <= 0 || h <= 0) return; PixelWidth = w; PixelHeight = h; PixelScale = Math.Min(h / _want, w / (_want * 16 / 9)); /* 펼친 폴드처럼 네모난 화면은 폭에 맞춘다 — 넓은 창들이 들어가야 한다 */ Width = w / PixelScale; Height = h / PixelScale; foreach (var s in Windows) { s.Root.InvalidateMeasure(); s.Window!.Refit(); } LayoutDirty = Dirty = true; }
 
         // ── 배치 ──
         private static bool _laying; private static readonly List<(FrameworkElement E, Size Was)> Sizes = []; private static readonly List<FrameworkElement> Loads = []; internal static EventHandler? LayoutUpdated;

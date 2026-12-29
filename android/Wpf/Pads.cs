@@ -136,14 +136,14 @@ namespace CdsDroid
         internal static bool Busy => _stickId >= 0 || Held.Count > 0;
         private static void Build()
         {
-            var k = (Screen.PixelWidth, Screen.PixelHeight, Size, InsetLeft, InsetRight); if (_for == k) return; _for = k; Keys.Clear(); float w = Screen.PixelWidth, h = Screen.PixelHeight; _u = (float)(Math.Min(w, h) / 100 * Size); float u = _u, l = InsetLeft, r = w - InsetRight;
+            var k = (Screen.PixelWidth, Screen.PixelHeight, Size, InsetLeft, InsetRight); if (_for == k) return; _for = k; Keys.Clear(); float w = Screen.PixelWidth, h = Screen.PixelHeight; _u = (float)(Math.Min(h, w * 9 / 16) / 100 * Size); float u = _u, l = InsetLeft, r = w - InsetRight;
             _stickR = 14 * u; _stick = new(l + 19 * u, h - 21 * u); float cx = r - 19 * u, cy = h - 21 * u, g = 10.2f * u, b = 5.9f * u;
             Keys.Add(new(Pad.A, new(cx, cy + g), b, "A")); Keys.Add(new(Pad.B, new(cx + g, cy), b, "B")); Keys.Add(new(Pad.X, new(cx - g, cy), b, "X")); Keys.Add(new(Pad.Y, new(cx, cy - g), b, "Y"));
             float dx = l + 15 * u, dy = h - 55 * u, d = 7.2f * u, q = 4.7f * u; Keys.Add(new(Pad.Up, new(dx, dy - d), q, "▲")); Keys.Add(new(Pad.Down, new(dx, dy + d), q, "▼")); Keys.Add(new(Pad.Left, new(dx - d, dy), q, "◀")); Keys.Add(new(Pad.Right, new(dx + d, dy), q, "▶"));
             Keys.Add(new(Pad.L1, new(r - 26 * u, h - 49 * u), q, "L")); Keys.Add(new(Pad.R1, new(r - 11 * u, h - 49 * u), q, "R"));
         }
         /// <summary>작은 메뉴 단추 — 늘 떠 있다(가상 패드를 껐어도 다시 켤 길).</summary>
-        private static Key MenuKey { get { float u = Math.Min(Screen.PixelWidth, Screen.PixelHeight) / 100f; return new(Pad.Start, new(Screen.PixelWidth - InsetRight - 8 * u, 18 * u), 4.6f * u, "≡"); } }
+        private static Key MenuKey { get { float u = Math.Min(Screen.PixelHeight, Screen.PixelWidth * 9 / 16) / 100f; return new(Pad.Start, new(Screen.PixelWidth - InsetRight - 8 * u, 18 * u), 4.6f * u, "≡"); } }
         /// <summary>한 번에 숨기고 꺼내는 단추 — 창이 패드 밑에 깔렸을 때.</summary>
         private static Key HideKey { get { var m = MenuKey; return new(null, new(m.C.X - m.R * 2.7f, m.C.Y), m.R, "+"); } }
         internal static void Clear() { Held.Clear(); if (_stickId >= 0) { _stickId = -1; Pads.Stick(true, 0, 0); } _menuId = -1; }
