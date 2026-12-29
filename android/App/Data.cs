@@ -30,10 +30,16 @@ internal static class Data
             Full(8); if (b[0] != 'C' || b[1] != 'D' || b[2] != 'S' || b[3] != 'X') throw new IOException("앱 안의 자료를 읽지 못했습니다."); int count = BitConverter.ToInt32(b, 4); long done = 0;
             for (int f = 0; f < count; f++)
             {
-                Full(4); int len = BitConverter.ToInt32(b, 0); Full(len); string name = System.Text.Encoding.UTF8.GetString(b, 0, len); Full(8); long size = BitConverter.ToInt64(b, 0);
-                string to = name.StartsWith("base/") ? Path.Combine(Dir, name[5..]) : Path.Combine(local, name[6..]), part = to + ".part"; bool have = new FileInfo(to) is { Exists: true } i && i.Length == size;
+                Full(4); int len = BitConverter.ToInt32(b, 0); Full(len); string name = System.Text.Encoding.UTF8.GetString(b, 0, len); Full(8); long size = BitConverter.ToInt64(b, 0), real = size; bool zip = name.StartsWith("z:"); if (zip) { name = name[2..]; Full(8); real = BitConverter.ToInt64(b, 0); size -= 8; }
+                string to = name.StartsWith("base/") ? Path.Combine(Dir, name[5..]) : Path.Combine(local, name[6..]), part = to + ".part"; bool have = new FileInfo(to) is { Exists: true } i && i.Length == real;
                 if (!have) Directory.CreateDirectory(Path.GetDirectoryName(to)!);
-                using (var o = have ? null : File.Create(part)) for (long left = size; left > 0;) { int n = (int)Math.Min(left, b.Length); Full(n); o?.Write(b, 0, n); left -= n; done += n; }
+                var packed = zip && !have ? new MemoryStream((int)size) : null;
+                using (var o = have ? null : File.Create(part))
+                {
+                    for (long left = size; left > 0;) { int n = (int)Math.Min(left, b.Length); Full(n); if (packed != null) packed.Write(b, 0, n); else o?.Write(b, 0, n); left -= n; done += n; }
+                    if (packed != null) { packed.Position = 0; using var z = new ZLibStream(packed, CompressionMode.Decompress); z.CopyTo(o!); }
+                }
+                if (!have && new FileInfo(part).Length != real) throw new IOException("앱 안의 자료가 잘려 있습니다. APK 를 다시 받아 설치해 주세요.");
                 if (!have) File.Move(part, to, true); if (f % 6 == 0 || size > 1_000_000) say($"처음 한 번만 게임 자료를 푸는 중입니다 · {done / 1048576}MB", (int)((f + 1) * 1000L / count));
             }
             File.WriteAllText(mark, now);
