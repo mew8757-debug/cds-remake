@@ -135,6 +135,7 @@ namespace CdsDroid
         private static Button? Find(UIElement u, Func<Button, bool> f) { if (!u.IsVisible) return null; if (u is Button b && b.IsEnabled && f(b)) return b; for (int i = 0; i < u.KidCount; i++) if (Find(u.Kid(i), f) is { } r) return r; return null; }
         private static List<UIElement> Stops(Window w) { var l = new List<UIElement>(); void W(UIElement u) { if (!u.IsVisible || !u.IsEnabled) return; if (u.Focusable && u is not Window and not ScrollViewer && (u is not Control c || c.IsTabStop)) l.Add(u); for (int i = 0; i < u.KidCount; i++) W(u.Kid(i)); } W(w); return l; }
         /// <summary>맨 위 창에서 누를 수 있는 자리들(화면 자리) — 패드의 십자 단추가 건너다닌다.</summary>
+        internal static bool HasMenu => KeyTo == null && Popups.Any(s => s.Showing && s.Popup is { StaysOpen: false });
         internal static List<Rect> Spots()
         {
             Layout(); var l = new List<Rect>(); var on = Popups.LastOrDefault(s => s.Showing && s.Popup is { StaysOpen: false }) ?? (Active?.Surface); if (on != null) W(on.Root, on); foreach (var s in Windows) if (s.Showing && s != on && s.Window!.OwnedBy(on?.Window!) && Usable(s.Window!)) W(s.Root, s); return l;

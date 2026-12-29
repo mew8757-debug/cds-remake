@@ -15,6 +15,8 @@ namespace CdsDroid
         /// <summary>뱃머리를 그 쪽(16방위, 북 0 에서 서쪽으로)으로 세운다.</summary>
         public static Action<int>? Steer;
         public static Action? Anchor, Command;
+        /// <summary>글쇠를 받아야 할 창을 앞세운다 — 패드를 누를 때마다 먼저 부른다.</summary>
+        public static Action? Front;
         /// <summary>바다에서 보는 크기를 바꾼다(+1 당김).</summary>
         public static Action<int>? Zoom;
         /// <summary>설정이 바뀌었다 — 적어 두라는 뜻.</summary>
@@ -40,7 +42,7 @@ namespace CdsDroid
         {
             if (down ? !Down.Add(p) : !Down.Remove(p)) return; Screen.Dirty = true;
             if (Hud.MenuOpen) { if (down) Hud.MenuPad(p); if (p is Pad.Up or Pad.Down or Pad.Left or Pad.Right) Repeat(p, down); return; }
-            bool sea = Sea;
+            bool sea = Sea; if (down && !sea && !Screen.HasMenu) Front?.Invoke();
             switch (p)
             {
                 case Pad.Up or Pad.Down or Pad.Left or Pad.Right: if (down) Way(p); Repeat(p, down); break;
@@ -72,7 +74,8 @@ namespace CdsDroid
         private static void Way(Pad p)
         {
             var k = p switch { Pad.Up => System.Windows.Input.Key.Up, Pad.Down => System.Windows.Input.Key.Down, Pad.Left => System.Windows.Input.Key.Left, _ => System.Windows.Input.Key.Right };
-            if (Screen.Active?.Focused is TextBoxBase && p is Pad.Up or Pad.Down) { Jump(p); return; }
+            // 내려온 차림표(☰ 따위)는 글쇠를 모른다 — 커서로 줄을 옮긴다
+            if (Screen.HasMenu || Screen.Active?.Focused is TextBoxBase && p is Pad.Up or Pad.Down) { Jump(p); return; }
             if (Key(k, false)) { if (Pointer) { Pointer = false; Screen.Dirty = true; } return; }
             Jump(p);
         }
@@ -154,7 +157,13 @@ namespace CdsDroid
             if (MenuOpen) { _menuId = id; _menuAt = _menuFrom = new(x, y); _moved = false; return true; }
             static float D(SKPoint a, float x, float y) => (float)Math.Sqrt((a.X - x) * (a.X - x) + (a.Y - y) * (a.Y - y)); var m = MenuKey; if (D(m.C, x, y) < m.R * 1.35f) { Platform.Host.Buzz(); OpenMenu(); return true; } m = HideKey; if (Wanted && D(m.C, x, y) < m.R * 1.3f) { Platform.Host.Buzz(); Clear(); _hide = !_hide; Screen.Dirty = true; return true; }
             if (!Shown) return false; Build(); if (_stickId < 0 && D(_stick, x, y) < _stickR * 1.25f) { _stickId = id; Move(id, x, y); return true; }
-            Key? best = null; float low = float.MaxValue; foreach (var k in Keys) { float d = D(k.C, x, y); if (d < k.R * 1.3f && d < low) { low = d; best = k; } } if (best is not { P: { } p }) return false; if (Held.ContainsValue(p)) return true; Held[id] = p; Platform.Host.Buzz(); Pads.Press(p, true); return true;
+            Key? best = null; float low = float.MaxValue; foreach (var k in Keys) { float d = D(k.C, x, y); if (d < k.R * 1.3f && d < low) { low = d; best = k; } } if (best == null)
+            {
+                // 단추 사이 빈틈 — 뒤의 바다까지 새면 그 창이 글쇠를 가져가 십자 단추가 멎는다. 십자는 가까운 쪽으로 치고, 한가운데와 ABXY 사이는 삼킨다
+                SKPoint Mid(Pad a, Pad b) { var m = Keys.First(k => k.P == a).C; var n = Keys.First(k => k.P == b).C; return new((m.X + n.X) / 2, (m.Y + n.Y) / 2); }
+                var cross = Mid(Pad.Left, Pad.Right); float from = D(cross, x, y); if (from < 11.9f * _u) { if (from < 2.4f * _u) return true; foreach (var k in Keys) if (k.P >= Pad.Up) { float d = D(k.C, x, y); if (d < low) { low = d; best = k; } } } else if (D(Mid(Pad.X, Pad.B), x, y) < 10.2f * _u) return true;
+            }
+            if (best is not { P: { } p }) return false; if (Held.Remove(id, out var left)) Pads.Press(left, false); if (Held.ContainsValue(p)) return true; Held[id] = p; Platform.Host.Buzz(); Pads.Press(p, true); return true;
         }
         private static bool Move(int id, float x, float y)
         {
@@ -172,6 +181,22 @@ namespace CdsDroid
         public static void TouchDown(int id, float x, float y) { if (Down(id, x, y)) return; Pads.Touched(); Fingers.Add((id, L(x, y))); if (Fingers.Count == 1) Screen.TouchDown(Fingers[0].P); else if (Fingers.Count == 2) Screen.Touch2Down(Fingers[0].P, Fingers[1].P); }
         public static void TouchMove(int id, float x, float y) { if (Move(id, x, y)) return; int i = Fingers.FindIndex(f => f.Id == id); if (i < 0) return; Fingers[i] = (id, L(x, y)); if (Fingers.Count == 1) Screen.TouchMove(Fingers[0].P); else if (Fingers.Count == 2) Screen.Touch2Move(Fingers[0].P, Fingers[1].P); }
         public static void TouchUp(int id, float x, float y) { bool pad = Up(id, x, y); int i = Fingers.FindIndex(f => f.Id == id); if (i < 0) return; if (!pad) Fingers[i] = (id, L(x, y)); if (Fingers.Count >= 2) Screen.Touch2Up(); else Screen.TouchUp(Fingers[i].P); Fingers.RemoveAt(i); }
+        private static readonly List<(int Kind, int Id, float X, float Y)> Queue = []; private static bool _posted;
+        /// <summary>
+        /// 손가락 하나의 소식(0 닿음 · 1 움직임 · 2 뗌 · 3 그만)을 줄에 세운다. 어느 실에서 불러도 된다.
+        /// 한 번에 <b>하나씩만</b> 꺼낸다 — 닿음이 창 끌기나 대화 상자를 열면 그 안에서 고리가 도는데,
+        /// 묶어서 꺼내면 같은 묶음의 뗌이 바깥에 갇혀 쪽지가 손에 붙거나 단추가 눌린 채로 남는다.
+        /// </summary>
+        public static void Feed(int kind, int id, float x, float y, Action<Action> post)
+        {
+            lock (Queue) { if (kind == 1) for (int i = Queue.Count - 1; i >= 0 && Queue[i].Kind == 1; i--) if (Queue[i].Id == id) { Queue[i] = (kind, id, x, y); return; } Queue.Add((kind, id, x, y)); if (_posted) return; _posted = true; }
+            post(Next);
+            void Next()
+            {
+                (int Kind, int Id, float X, float Y) v; bool more; lock (Queue) { if (Queue.Count == 0) { _posted = false; return; } v = Queue[0]; Queue.RemoveAt(0); _posted = more = Queue.Count > 0; }
+                if (more) post(Next); switch (v.Kind) { case 0: TouchDown(v.Id, v.X, v.Y); break; case 1: TouchMove(v.Id, v.X, v.Y); break; case 2: TouchUp(v.Id, v.X, v.Y); break; default: TouchCancel(); break; }
+            }
+        }
         public static void TouchCancel() { Pads.Clear(); Fingers.Clear(); Screen.TouchCancel(); }
 
         // ── 빠른 메뉴 ──

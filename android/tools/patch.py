@@ -94,6 +94,13 @@ f.rep('''        KeyDown += OnMapKey;            // 지도에서 V 저장
         CdsDroid.Pads.Anchor = () => { StopNav(); _host.ToggleAnchor(); _game.Sfx?.Play(SoundBank.AnchorPart); };
         CdsDroid.Pads.Command = () => ShowCommandMenu(this, new Point(ActualWidth / 2, ActualHeight / 2));
         CdsDroid.Pads.Zoom = way => _host.Zoom(way, new Point(_host.ActualWidth / 2, _host.ActualHeight / 2));
+        CdsDroid.Pads.Front = () =>
+        {
+            // 도시 안에서 바다나 쪽지를 건드리면 그 창이 글쇠를 가져가 십자 단추가 안 먹는다 — 도시 그림에 돌려준다
+            if (CdsDroid.Screen.TopFirst.OfType<CityPicView>().FirstOrDefault() is not { IsActive: false } town) return;
+            var on = CdsDroid.Screen.TopFirst.FirstOrDefault(w => w.IsActive);
+            if (on == null || ReferenceEquals(on, this) || on is FleetLabelWindow || !on.ShowActivated) town.Activate();
+        };
 ''').rep('''            StopNav();
             _host.SteerArmed = true;
             _host.ToggleAnchor();

@@ -89,12 +89,7 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Android.Har
     protected override void OnDestroy() { ((Android.Hardware.Input.InputManager)GetSystemService(InputService)!).UnregisterInputDeviceListener(this); if (Now == this) Now = null; base.OnDestroy(); if (IsFinishing) Android.OS.Process.KillProcess(Android.OS.Process.MyPid()); }
 
     // ── 손가락 ──
-    private readonly record struct Ev(int Kind, int Id, float X, float Y); private static readonly List<Ev> Evs = []; private static bool _posted;
-    private static void Put(Ev e)
-    {
-        lock (Evs) { if (e.Kind == 1) for (int i = Evs.Count - 1; i >= 0 && Evs[i].Kind == 1; i--) if (Evs[i].Id == e.Id) { Evs[i] = e; return; } Evs.Add(e); if (_posted) return; _posted = true; }
-        Post(() => { while (true) { Ev[] l; lock (Evs) { if (Evs.Count == 0) { _posted = false; return; } l = [.. Evs]; Evs.Clear(); _posted = false; } foreach (var v in l) switch (v.Kind) { case 0: Hud.TouchDown(v.Id, v.X, v.Y); break; case 1: Hud.TouchMove(v.Id, v.X, v.Y); break; case 2: Hud.TouchUp(v.Id, v.X, v.Y); break; default: Hud.TouchCancel(); break; } } });
-    }
+    private readonly record struct Ev(int Kind, int Id, float X, float Y); private static void Put(Ev e) => Hud.Feed(e.Kind, e.Id, e.X, e.Y, Post);
     public override bool OnTouchEvent(MotionEvent? e)
     {
         if (e == null || !_run) return base.OnTouchEvent(e); int i = e.ActionIndex;
