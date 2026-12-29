@@ -41,8 +41,8 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Android.Har
         if (_preparing) return; _preparing = true; _again.Visibility = ViewStates.Gone; _bar.Visibility = ViewStates.Visible;
         new Thread(() =>
         {
-            try { Data.Unpack(this, Say); Data.Download(Say); _ready = true; RunOnUiThread(() => { _wait.Visibility = ViewStates.Gone; _view.RequestFocus(); Launch(); }); }
-            catch (Exception e) { AndroidHost.Write("[준비] " + e); RunOnUiThread(() => { _say.Text = (e is System.Net.Http.HttpRequestException or IOException or TaskCanceledException ? "게임 자료를 받지 못했습니다. 인터넷 연결과 남은 저장 공간을 살펴 주세요.\n" : "준비하다가 멈췄습니다.\n") + e.Message; _bar.Visibility = ViewStates.Gone; _again.Visibility = ViewStates.Visible; _again.RequestFocus(); }); }
+            try { Data.Unpack(this, Say); Data.UnpackExtra(this, Say); _ready = true; RunOnUiThread(() => { _wait.Visibility = ViewStates.Gone; _view.RequestFocus(); Launch(); }); }
+            catch (Exception e) { AndroidHost.Write("[준비] " + e); RunOnUiThread(() => { _say.Text = (e is IOException ? "게임 자료를 풀지 못했습니다. 남은 저장 공간을 살펴 주세요.\n" : "준비하다가 멈췄습니다.\n") + e.Message; _bar.Visibility = ViewStates.Gone; _again.Visibility = ViewStates.Visible; _again.RequestFocus(); }); }
             finally { _preparing = false; }
         }).Start();
     }

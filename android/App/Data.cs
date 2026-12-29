@@ -1,11 +1,9 @@
-using System.IO.Compression; using System.Net.Http; using Android.Content; using CdsHelper.Support.Local.Helpers;
+using System.IO.Compression; using Android.Content; using CdsHelper.Support.Local.Helpers;
 namespace CdsDroid.App;
 
-/// <summary>게임이 실행 파일 옆에서 찾는 자료 — APK 안의 묶음을 풀고, 큰 그림들은 원래 배포 자리에서 받는다.</summary>
+/// <summary>게임이 실행 파일 옆에서 찾는 자료 — 모두 APK 안에 들어 있다. 인터넷을 쓰지 않는다.</summary>
 internal static class Data
 {
-    private const string From = "https://github.com/Kyeongrok/cds-helper/releases/download/map-assets/";
-    private static readonly string[] Files = ["WORLD.CDSX", "DK4WORLD.DAT", "DK4CHIP.G1T", "CITYCG.CDSX", "DISCOVER.CDSX", "MPCG.CDSX", "EVANIME.CDSX", "WAVES.CDSX", "ITEM.CDSX", "MALE.CDSX", "LANDDATA.CDSX", "OCEAN.CDSX", "EVSTILL.CDSX", "FIGHTER.CDSX", "FEMALE.CDSX", "ENC.CDSX", "TRAMP.CDSX", "MISC.CDSX", "SHIPSTIL.CDSX", "BOOKSHEL.CDSX", "MPEFFECT.CDSX", "CLOUD.CDSX", "CITYFRM.CDSX"];
     private static string Dir => AppContext.BaseDirectory;
 
     internal static void Unpack(Context c, Action<string, int> say)
@@ -17,24 +15,28 @@ internal static class Data
         File.Delete(temp); File.WriteAllText(mark, now);
     }
 
-    internal static void Download(Action<string, int> say)
+    /// <summary>
+    /// PC 판이 켤 때 인터넷에서 받는 것(지도 · 그림 · 배경음악 · 동영상 · 큰 초상화)을 APK 에서 푼다. 꼴은 tools/extra.py 참고.
+    /// 이미 같은 크기로 있는 것은 건너뛰므로, 도중에 멈췄거나 전에 받아 둔 것이 있으면 이어서 한다.
+    /// </summary>
+    internal static void UnpackExtra(Context c, Action<string, int> say)
     {
-        var left = Files.Where(f => new FileInfo(Path.Combine(Dir, f)) is not { Exists: true, Length: > 0 }).ToArray();
-        if (left.Length > 0)
+        string mark = Path.Combine(Dir, "extra.txt"), now; using (var r = new StreamReader(c.Assets!.Open("extra.txt"))) now = r.ReadToEnd().Trim();
+        string local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CdsHelper");
+        if (!(File.Exists(mark) && File.ReadAllText(mark).Trim() == now))
         {
-            using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(5) }; http.DefaultRequestHeaders.UserAgent.ParseAdd("CdsDroid"); int at = 0; long got = 0;
-            foreach (var f in left)
+            using var s = c.Assets.Open("extra.bin", Android.Content.Res.Access.Streaming)!; var b = new byte[1 << 17];
+            void Full(int n) { for (int at = 0; at < n;) { int k = s.Read(b, at, n - at); if (k <= 0) throw new IOException("앱 안의 자료가 잘려 있습니다. APK 를 다시 받아 설치해 주세요."); at += k; } }
+            Full(8); if (b[0] != 'C' || b[1] != 'D' || b[2] != 'S' || b[3] != 'X') throw new IOException("앱 안의 자료를 읽지 못했습니다."); int count = BitConverter.ToInt32(b, 4); long done = 0;
+            for (int f = 0; f < count; f++)
             {
-                at++; string to = Path.Combine(Dir, f), part = to + ".part";
-                for (int turn = 1; ; turn++)
-                    try
-                    {
-                        using var r = http.SendAsync(new HttpRequestMessage(HttpMethod.Get, From + f), HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult(); r.EnsureSuccessStatusCode(); long all = r.Content.Headers.ContentLength ?? 0, n = 0;
-                        using (var i = r.Content.ReadAsStreamAsync().GetAwaiter().GetResult()) using (var o = File.Create(part)) { var b = new byte[1 << 16]; int k; long told = 0; while ((k = i.Read(b)) > 0) { o.Write(b, 0, k); n += k; if (n - told > 200_000) { told = n; say($"처음 한 번만 그림 자료를 받습니다 ({at}/{left.Length}) · {(got + n) / 1048576.0:0.0}MB", (int)(1000.0 * (at - 1 + (all > 0 ? (double)n / all : 0)) / left.Length)); } } }
-                        if (all > 0 && n != all) throw new IOException($"{f} 을(를) 끝까지 받지 못했습니다"); File.Move(part, to, true); got += n; break;
-                    }
-                    catch (Exception e) when (turn < 3 && e is HttpRequestException or IOException or Java.IO.IOException or TaskCanceledException) { Thread.Sleep(1200 * turn); }
+                Full(4); int len = BitConverter.ToInt32(b, 0); Full(len); string name = System.Text.Encoding.UTF8.GetString(b, 0, len); Full(8); long size = BitConverter.ToInt64(b, 0);
+                string to = name.StartsWith("base/") ? Path.Combine(Dir, name[5..]) : Path.Combine(local, name[6..]), part = to + ".part"; bool have = new FileInfo(to) is { Exists: true } i && i.Length == size;
+                if (!have) Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                using (var o = have ? null : File.Create(part)) for (long left = size; left > 0;) { int n = (int)Math.Min(left, b.Length); Full(n); o?.Write(b, 0, n); left -= n; done += n; }
+                if (!have) File.Move(part, to, true); if (f % 6 == 0 || size > 1_000_000) say($"처음 한 번만 게임 자료를 푸는 중입니다 · {done / 1048576}MB", (int)((f + 1) * 1000L / count));
             }
+            File.WriteAllText(mark, now);
         }
         // 같은 것을 두 이름으로 찾는다 — 윈도와 달리 여기서는 대소문자가 다르면 딴 파일이다
         string low = Path.Combine(Dir, "world.cdsx"); if (!File.Exists(low)) File.Copy(Path.Combine(Dir, "WORLD.CDSX"), low);
