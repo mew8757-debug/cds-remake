@@ -137,10 +137,12 @@ namespace System.Windows
             var also = was == Mouse.MouseDownEvent ? left ? MouseLeftButtonDownEvent : MouseRightButtonDownEvent : was == Mouse.MouseUpEvent ? left ? MouseLeftButtonUpEvent : MouseRightButtonUpEvent : was == Mouse.PreviewMouseDownEvent ? left ? PreviewMouseLeftButtonDownEvent : PreviewMouseRightButtonDownEvent : was == Mouse.PreviewMouseUpEvent ? left ? PreviewMouseLeftButtonUpEvent : PreviewMouseRightButtonUpEvent : null;
             if (also == null) return; e.RoutedEvent = also; try { Invoke(e); } finally { e.RoutedEvent = was; }
         }
+        /// <summary>이벤트가 올라가는 길. 글꼴 따위를 물려받는 길(<see cref="Up"/>)과 달리, 어디에도 안 매인 팝업에서 끝난다.</summary>
+        internal virtual DependencyObject? RouteUp => Up;
         public void RaiseEvent(RoutedEventArgs e)
         {
             e.Source ??= this; e.OriginalSource ??= this; if (e.RoutedEvent.RoutingStrategy == RoutingStrategy.Direct) { Invoke(e); return; }
-            var route = new List<UIElement>(); for (DependencyObject? d = this; d != null; d = d is UIElement u ? u.Up : (d as FrameworkContentElement)?.Parent) if (d is UIElement u) route.Add(u); if (e.RoutedEvent.RoutingStrategy == RoutingStrategy.Tunnel) route.Reverse(); foreach (var u in route) u.InvokeAll(e);
+            var route = new List<UIElement>(); for (DependencyObject? d = this; d != null; d = d is UIElement u ? u.RouteUp : (d as FrameworkContentElement)?.Parent) if (d is UIElement u) route.Add(u); if (e.RoutedEvent.RoutingStrategy == RoutingStrategy.Tunnel) route.Reverse(); foreach (var u in route) u.InvokeAll(e);
         }
         private void OnRouted(RoutedEventArgs e)
         {
