@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 게임이 쓰는 만큼의 WPF 를 SkiaSharp 로 다시 만든 것. 이름공간·타입 이름이 WPF 와 같아 게임 소스를 고치지 않고 컴파일한다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0067;CS0108;CS0114;CS8618;CS0649;CS0169;CS0414;CS8765;CS8767;CS8600;CS8601;CS8602;CS8603;CS8604;CS8605;CS8625;CS0660;CS0661;CS1591;CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Desktop" />
+    <PackageReference Include="SkiaSharp" Version="3.119.1" />
+  </ItemGroup>
+</Project>

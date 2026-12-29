@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 게임 소스를 그대로 가져다 WPF 호환 계층(Wpf/) 위에서 컴파일한다. 윈도에 매인 파일만 빼고 Own/ 의 것으로 바꾼다. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>CdsHelper.Game</AssemblyName>
+    <Version>1.2.85</Version><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <RootNamespace>CdsHelper.Game</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <WarningLevel>0</WarningLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS0067;CS0108;CS0114;CS0162;CS0168;CS0169;CS0219;CS0414;CS0649;CS0618;CS1591;CS4014;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8620;CS8621;CS8622;CS8625;CS8629;CS8764;CS8765;CS8767;CS9113;MVVMTK0045;NU1701;NU1903</NoWarn>
+    <R>$(MSBuildThisFileDirectory)..\..\</R>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CdsDroid.Desktop" /><InternalsVisibleTo Include="Desktop" />
+    <Using Remove="System.IO" /><Using Remove="System.Net.Http" />
+    <Compile Include="Own\**\*.cs" />
+    <Compile Include="Patched\**\*.cs" />
+    <Compile Include="$(R)CdsHelper.Game\**\*.cs;$(R)CdsHelper.Maze\**\*.cs;$(R)CdsHelper.Support\**\*.cs;$(R)CdsHelper.Api\**\*.cs" Exclude="$(R)**\obj\**;$(R)**\bin\**" LinkBase="Up" />
+  </ItemGroup>
+  <Import Project="Replaced.props" />
+  <ItemGroup>
+    <EmbeddedResource Include="$(R)CdsHelper.Game\Fonts\RIDIBatang.otf" LogicalName="res/Fonts/RIDIBatang.otf" />
+    <EmbeddedResource Include="$(R)CdsHelper.Support\Local\Assets\MALE.CDS" LogicalName="CdsHelper.Support.Local.Assets.MALE.CDS" />
+    <EmbeddedResource Include="$(R)CdsHelper.Support\Local\Assets\FEMALE.CDS" LogicalName="CdsHelper.Support.Local.Assets.FEMALE.CDS" />
+    <PackageReference Include="MoonSharp" Version="2.0.0" />
+    <PackageReference Include="Prism.Core" Version="9.0.537" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
+    <ProjectReference Include="..\Wpf\CdsWpf.csproj" />
+  </ItemGroup>
+</Project>

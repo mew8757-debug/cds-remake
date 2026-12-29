@@ -1,0 +1,14 @@
+<Project>
+  <!-- 윈도 전용이라 빼거나 Own/ · Patched/ 의 것으로 바꾼 원본 파일들 -->
+  <PropertyGroup>
+    <SH>$(R)CdsHelper.Support\Local\Helpers\</SH><SU>$(R)CdsHelper.Support\UI\Units\</SU><GH>$(R)CdsHelper.Game\Local\Helpers\</GH><GR>$(R)CdsHelper.Game\UI\Rendering\</GR><GV>$(R)CdsHelper.Game\UI\Views\</GV>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 원본 게임 프로세스를 들여다보는 도구 · ONNX · OpenCV · 동영상 굽기 -->
+    <Compile Remove="$(SH)StatRerollService.cs;$(SH)AutoPlayService.cs;$(SH)GameStateDetector.cs;$(SH)CoordinateOcrService.cs;$(SH)GameWindowHelper.cs;$(SH)GameScreenDetector.cs;$(SH)OnnxDigitRecognizer.cs;$(SH)GameMemoryReader.cs;$(SH)SeaMapService.cs;$(SH)VideoShrinker.cs;$(SH)ShipRemaster.cs;$(SH)FrameMovie.cs;$(SH)OnnxGpu.cs" />
+    <Compile Remove="$(SU)AccordionControl.cs;$(SU)CdsDataGrid.cs;$(SU)CdsWindow.cs;$(SU)SearchableComboBox.cs;$(SU)SkillGroupBox.cs;$(SU)NumericSpinner.cs;$(R)CdsHelper.Support\AssemblyInfo.cs;$(R)CdsHelper.Api\Migrations\DataMigrator.cs" />
+    <Compile Remove="$(GH)GdiGlyphs.cs;$(GH)AppVolumeKeeper.cs;$(GH)SoundDiagnostics.cs;$(GH)MediaVoice.cs;$(GH)FocusWatch.cs;$(GH)HelperApp.cs;$(GH)GameShipReader.cs;$(GH)CityUpscale.cs;$(GH)SoundBank.cs;$(GH)CustomPacks.cs;$(SH)CdsAssetPath.cs;$(GH)PlayStats.cs" />
+    <Compile Remove="$(GR)GpuInfo.cs;$(GR)MapShaders.cs;$(GR)MapD3DRenderer.cs;$(GR)WorldMapHost.cs" />
+    <Compile Remove="$(GV)CaptureMirror.cs;$(GV)LoadingDialog.cs;$(GV)GameWindow.cs;$(GV)OverlayNotes.cs;$(GV)LandBattleScene.cs;$(GV)WorldMapWindow.cs;$(GV)WindowTreeWindow.cs" />
+  </ItemGroup>
+</Project>
