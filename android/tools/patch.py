@@ -145,3 +145,8 @@ F(H + 'CustomPacks.cs').rep('System.Reflection.Assembly.GetEntryAssembly()', 'ty
 # 릴리즈에 없는 자료를 창을 열 때마다 다시 찾지 않는다 — 폰에서는 그때마다 화면이 멎는다
 F('CdsHelper.Support/Local/Helpers/CdsAssetPath.cs').rep('        string temp = local + ".part";\n', '        string temp = local + ".part";\n        if (!Missing.Add(assetName)) return null;\n').rep('            File.Move(temp, local, overwrite: true);\n', '            File.Move(temp, local, overwrite: true);\n            Missing.Remove(assetName);\n').rep('    public static string? Fetch(string assetName)\n', '    private static readonly HashSet<string> Missing = new(StringComparer.OrdinalIgnoreCase);\n\n    public static string? Fetch(string assetName)\n').done()
 f = F('CdsHelper.Api/Migrations/DataMigrator.cs'); f.s = 'using System.IO;\n' + f.s; f.done()
+
+# 모드 창 — 고화질 그림은 앱에 들어 있다
+f = F(V + 'ModDialog.cs')
+f.cut(' 켜면 미리 키워 둔 그림을 뒤에서 한 장씩 받습니다(한 장에 3~4MB', '진행은 아래 줄에 보입니다."', ' 키운 그림은 앱에 들어 있어 인터넷 없이 바로 바뀝니다."')
+f.done()

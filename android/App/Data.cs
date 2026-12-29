@@ -63,6 +63,7 @@ internal static class Saves
             {
                 var all = z.Entries.Where(e => e.Name.Length > 0).Select(e => (E: e, N: e.FullName.Replace('\\', '/'))).ToArray(); string head = all.Length > 0 && all.All(x => x.N.StartsWith("CdsHelper/", StringComparison.OrdinalIgnoreCase)) ? "CdsHelper/" : "";
                 if (!all.Any(x => x.N.EndsWith(".json", StringComparison.OrdinalIgnoreCase))) { AndroidHost.Toast("저장 묶음이 아닙니다"); return; }
+                File.Delete(Path.Combine(root, CdsDroid.Game.GameApp.CityHdMark)); // 묶음에 들어 있으면 아래에서 다시 생긴다 — 옛 판의 설정이면 고화질 도시 그림을 다시 켜게
                 foreach (var (e, name) in all) { string to = Path.GetFullPath(Path.Combine(root, name[head.Length..])); if (!to.StartsWith(root, StringComparison.Ordinal) || Skip(name[head.Length..])) continue; Directory.CreateDirectory(Path.GetDirectoryName(to)!); e.ExtractToFile(to, true); n++; }
             }
             AndroidHost.Toast($"파일 {n}개를 들였습니다. 앱을 닫습니다 — 다시 켜 주세요"); new Android.OS.Handler(Android.OS.Looper.MainLooper!).PostDelayed(MainActivity.Kill, 1800);

@@ -25,4 +25,5 @@ dotnet build App -c Release -p:AndroidSdkDirectory=<SDK> -p:JavaSdkDirectory=<JD
 자료(`asset/`, `lang/` …)가 바뀌었으면 `App/Assets/` 를 지우고 다시 묶어야 합니다.
 
 PC 판이 켤 때 인터넷에서 받는 자료(지도 그림 · 배경음악 · 동영상 · 큰 초상화)는 `extra.bin` 으로 APK 에 넣습니다. 앱은 인터넷 없이 돕니다.
+고화질 도시 그림은 `tools/cityhd.py` 로 줄여 넣습니다(800MB → 66MB).
 폴더 꼴은 `tools/extra.py` 머리에 적혀 있습니다. 받은 자료와 `extra.bin` 은 저장소에 올리지 않습니다.

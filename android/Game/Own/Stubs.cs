@@ -34,11 +34,12 @@ namespace CdsHelper.Game.Local.Helpers
     public static class HelperApp { public static string LastError => "편집기는 PC 에서만 쓸 수 있습니다."; public static string? Find() => null; public static bool Run() => false; }
     /// <summary>원본 게임 프로세스를 읽던 자리 — 폰에는 없다.</summary>
     public sealed class GameShipReader : IDisposable { public const int SpriteW = 48, SpriteSize = SpriteW * SpriteW, LonRawMax = 40000, LatRawMax = 20000; public bool IsAttached => false; public bool TryAttach() => false; public (double CellX, double CellY)? TryReadCell() => null; public byte[]? TryReadSprite() => null; public byte[]? TryReadSprite(int h, bool land, int phase = -1) => null; public void Dispose() { } }
-    /// <summary>도시 그림 AI 확대 — 새로 키우지는 않고, 이미 키워 둔 파일이 있으면 쓴다.</summary>
+    /// <summary>도시 그림 AI 확대 — 새로 키우지는 않고, 앱에 넣어 둔 키운 그림(tools/cityhd.py)을 쓴다.</summary>
     public static class CityUpscale
     {
         public const int Factor = 4; public static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CdsHelper", "city-hd"); public static Action<string>? Say { get; set; } public static Func<bool> Enabled { get; set; } = () => false;
-        public static (int Checked, int Total, int Made, bool Filling, bool Busy, bool Downloading, bool Failed) Progress => default; public static bool? OnGpu => null; public static bool Fetching => false;
+        private static readonly Lazy<int> Ready = new(() => Directory.Exists(Folder) ? Directory.GetFiles(Folder, "*.png").Length : 0);
+        public static (int Checked, int Total, int Made, bool Filling, bool Busy, bool Downloading, bool Failed) Progress => (Ready.Value, Ready.Value, 0, false, false, false, false); public static bool? OnGpu => null; public static bool Fetching => false;
         public static string KeyOf(uint[] bgra, int width, int height) { var b = new byte[bgra.Length * 4]; Buffer.BlockCopy(bgra, 0, b, 0, b.Length); return $"{width}x{height}-{Convert.ToHexString(SHA256.HashData(b))[..20]}"; }
         public static BitmapSource? TryLoad(uint[] bgra, int width, int height) { string p = Path.Combine(Folder, KeyOf(bgra, width, height) + ".png"); if (!File.Exists(p)) return null; try { var i = new BitmapImage(); i.BeginInit(); i.CacheOption = BitmapCacheOption.OnLoad; i.UriSource = new Uri(p); i.EndInit(); i.Freeze(); return i; } catch (Exception) { return null; } }
         public static void Request(uint[] bgra, int width, int height, Action<BitmapSource> done) { if (TryLoad(bgra, width, height) is { } r) done(r); } public static void Prefill(int count, Func<int, uint[]?> picture, int width, int height) { }

@@ -9,6 +9,6 @@
     <Compile Remove="$(SU)AccordionControl.cs;$(SU)CdsDataGrid.cs;$(SU)CdsWindow.cs;$(SU)SearchableComboBox.cs;$(SU)SkillGroupBox.cs;$(SU)NumericSpinner.cs;$(R)CdsHelper.Support\AssemblyInfo.cs;$(R)CdsHelper.Api\Migrations\DataMigrator.cs" />
     <Compile Remove="$(GH)GdiGlyphs.cs;$(GH)AppVolumeKeeper.cs;$(GH)SoundDiagnostics.cs;$(GH)MediaVoice.cs;$(GH)FocusWatch.cs;$(GH)HelperApp.cs;$(GH)GameShipReader.cs;$(GH)CityUpscale.cs;$(GH)SoundBank.cs;$(GH)CustomPacks.cs;$(SH)CdsAssetPath.cs;$(GH)PlayStats.cs" />
     <Compile Remove="$(GR)GpuInfo.cs;$(GR)MapShaders.cs;$(GR)MapD3DRenderer.cs;$(GR)WorldMapHost.cs" />
-    <Compile Remove="$(GV)CaptureMirror.cs;$(GV)LoadingDialog.cs;$(GV)GameWindow.cs;$(GV)OverlayNotes.cs;$(GV)LandBattleScene.cs;$(GV)WorldMapWindow.cs;$(GV)WindowTreeWindow.cs" />
+    <Compile Remove="$(GV)CaptureMirror.cs;$(GV)LoadingDialog.cs;$(GV)GameWindow.cs;$(GV)OverlayNotes.cs;$(GV)LandBattleScene.cs;$(GV)WorldMapWindow.cs;$(GV)WindowTreeWindow.cs;$(GV)ModDialog.cs" />
   </ItemGroup>
 </Project>
